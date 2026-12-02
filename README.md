@@ -12,6 +12,7 @@ Custom 5-layer ZSA Moonlander firmware in [`AWDDG/`](./AWDDG/) built for **macOS
 
 - [Layout & 5-Layer Reference](./docs/layout_analysis.md) — complete visual maps for Layers 0–4, shortcut table, and HRM state machine
 - [Home-Row Mods & Timing Guide](./docs/HOME_ROW_MODS.md) — `hrm.c` behavior, Colemak mapping, `AS_TOGG`, `OSM(MOD_LSFT)`, `QK_REP`, and per-key tap/hold settings
+- [Keymapp Live View & Oryx Mirror Guide](./docs/KEYMAPP_ORYX_SYNC.md) — mixed Oryx visual-mirror workflow, `layer_state_set_oryx_user()` Layer 4 reporting, and troubleshooting
 - [HRM Unit Test Plan & Suite Catalog](./docs/hrm_test_plan.md) — all 35 Google Test cases and harness setup
 
 ## Local Test, Build & Flash Workflow
