@@ -9,10 +9,12 @@ Layer 4 ─ Mod-Alpha Tri-Layer (Hold Both Primary Thumbs, Either Order)
   ├── Explicit Layer 0 alphas, numbers, punctuation & explicit thumb mods
   └── Opposite-hand-aware HRMs on BOTH halves (Cmd+Opt+A, Cmd+Ctrl+J in one motion)
 
-Layer 3 ─ macOS Navigation, Word/Line Editing & Media (Hold TAB key or Left Red MO(3))
-  ├── Right hand: J K L ; arrows, Cmd+←/→ line start/end, Opt+←/→ word jump,
-  │               Opt+Bspc / Bspc / Del, Home / PgDn / PgUp / End
-  ├── Left hand:  held Ctrl / Alt / Cmd on A / S / D; Media & Volume; AS_TOGG
+Layer 3 ─ macOS Navigation & Media (Hold TAB key or Left Red MO(3))
+  ├── Right hand (1 column = 1 direction):
+  │   ├── Top (Word):     Opt+← (above ←), Opt+→ (above →)
+  │   ├── Home (1-step):  ←  ↓  ↑  → (J K L ;)
+  │   └── Bot (Big jump): Cmd+←  PgDn  PgUp  Cmd+→ (M , . /)
+  ├── Left hand:  Prev / Play / Next (Q W E); held Ctrl / Alt / Cmd (A S D)
   └── Top-right corner: QK_BOOT (only bootloader key in the layout)
 
 Layer 2 ─ Mirrored Symbols/Numbers + Right HRMs (Hold Right Primary Thumb: LT(2, KC_SPACE))
@@ -79,13 +81,13 @@ Thumb: [→L1⇒L4] ___  BSPC  (Red:___)              (Red:___)  ___   ___   [HE
 
 ### Layer 3 — macOS Navigation & Media (Hold `TAB` key or Left Red `MO(3)`)
 ```text
-LEFT HALF                                         RIGHT HALF
-R0: ___   ___   ___   ___   ___   ___   ___       ___   ___      ___       ___     ___    ___   QK_BOOT
-R1: ___   PREV  PLAY  NEXT  MUTE  ___   ___       ___   Opt+←    Opt+Bspc  Opt+→   Bspc   Del   ___
-R2: ___   Ctl   Alt   Cmd   ___   ___  [HELD]     ___   Cmd+←    ←         ↓       ↑      →     ___
-R3: ___   VOL-  VOL+  AS_TG ___   ___                   Cmd+→    Home      PgDn    PgUp   End   ___
-R4: ___   ___   ___   ___   ___                                  ___       ___     ___    ___   ___
-Thumb:  ___   ___   (LCtrl) (Red:HELD)            (Red:___)  ___  (Shift)  ___
+LEFT HALF                                         RIGHT HALF (1 column = 1 direction)
+R0: ___   ___   ___   ___   ___   ___   ___       ___   ___   ___     ___    ___    ___     QK_BOOT
+R1: ___   PREV  PLAY  NEXT  ___   ___   ___       ___   ___   Opt+←   ___    ___    Opt+→   ___
+R2: ___   Ctl   Alt   Cmd   ___   ___  [HELD]     ___   ___     ←      ↓      ↑       →     ___
+R3: ___   ___   ___   ___   ___   ___                   ___   Cmd+←   PgDn   PgUp   Cmd+→   ___
+R4: ___   ___   ___   ___   ___                               ___     ___    ___    ___     ___
+Thumb:  ___   ___   (LCtrl) (Red:HELD)            (Red:___)  ___    (Shift)  ___
 ```
 
 ### Layer 4 — Mod-Alpha Tri-Layer (Hold Both Primary Thumbs, Either Order)
@@ -156,4 +158,4 @@ stateDiagram-v2
 
 ## 5. Automated Test Suite Summary
 
-All behaviors are verified by **32 unit tests** in [`tests/hrm/test_hrm.cpp`](../tests/hrm/test_hrm.cpp) running via `./test.sh` (QMK's Google Test harness with `AUTO_SHIFT_ENABLE = yes`, `DEFERRED_EXEC_ENABLE = yes`, `REPEAT_KEY_ENABLE = yes`, `PERMISSIVE_HOLD_PER_KEY`, `TAPPING_TERM_PER_KEY`, and `QUICK_TAP_TERM_PER_KEY`). See [`docs/hrm_test_plan.md`](./hrm_test_plan.md) for the complete 32-test matrix.
+All behaviors are verified by **35 unit tests** in [`tests/hrm/test_hrm.cpp`](../tests/hrm/test_hrm.cpp) running via `./test.sh` (QMK's Google Test harness with `AUTO_SHIFT_ENABLE = yes`, `DEFERRED_EXEC_ENABLE = yes`, `REPEAT_KEY_ENABLE = yes`, `PERMISSIVE_HOLD_PER_KEY`, `TAPPING_TERM_PER_KEY`, and `QUICK_TAP_TERM_PER_KEY`). See [`docs/hrm_test_plan.md`](./hrm_test_plan.md) for the complete 35-test matrix.

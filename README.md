@@ -1,6 +1,6 @@
 # Moonlander Custom QMK Layout (`AWDDG`)
 
-Custom 5-layer ZSA Moonlander firmware in [`AWDDG/`](./AWDDG/) built for **macOS virtual Colemak**, with a standalone thumb-gated Home-Row Mod engine (`hrm.h`/`hrm.c`), mirrored Number/Symbol layers, a symmetric Mod-Alpha Tri-Layer (Layer 4), macOS Navigation (Layer 3), One-Shot Shift, Auto Shift toggle, Repeat Key, and a 32-test QMK unit test suite.
+Custom 5-layer ZSA Moonlander firmware in [`AWDDG/`](./AWDDG/) built for **macOS virtual Colemak**, with a standalone thumb-gated Home-Row Mod engine (`hrm.h`/`hrm.c`), mirrored Number/Symbol layers, a symmetric Mod-Alpha Tri-Layer (Layer 4), macOS Navigation (Layer 3), One-Shot Shift, Auto Shift toggle, Repeat Key, Keymapp live-view sync (`AWDDG/lbWlxb`), and a 35-test QMK unit test suite.
 
 > **Source of truth:** `AWDDG/` in this git repository is the source of truth for the layout. Do **not** edit the layout in Oryx and run the Oryx merge workflow — build locally and flash with Keymapp instead.
 >
@@ -12,11 +12,11 @@ Custom 5-layer ZSA Moonlander firmware in [`AWDDG/`](./AWDDG/) built for **macOS
 
 - [Layout & 5-Layer Reference](./docs/layout_analysis.md) — complete visual maps for Layers 0–4, shortcut table, and HRM state machine
 - [Home-Row Mods & Timing Guide](./docs/HOME_ROW_MODS.md) — `hrm.c` behavior, Colemak mapping, `AS_TOGG`, `OSM(MOD_LSFT)`, `QK_REP`, and per-key tap/hold settings
-- [HRM Unit Test Plan & Suite Catalog](./docs/hrm_test_plan.md) — all 32 Google Test cases and harness setup
+- [HRM Unit Test Plan & Suite Catalog](./docs/hrm_test_plan.md) — all 35 Google Test cases and harness setup
 
 ## Local Test, Build & Flash Workflow
 
-1. **Sync sources and run all 32 unit tests:**
+1. **Sync sources and run all 35 unit tests:**
    ```bash
    ./test.sh
    ```

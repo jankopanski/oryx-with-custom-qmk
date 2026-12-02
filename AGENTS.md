@@ -21,7 +21,10 @@
 - **macOS virtual Colemak**: Firmware emits QWERTY keycodes; macOS maps them to Colemak (`HRM_A..HRM_SCLN` = `A R S T N E I O`, `KC_P` = `;`). Account for `KC_SCLN` (`O`) and `KC_P` (`;`) in any QMK feature (Auto Shift, Caps Word, Combos, Repeat Key).
 - **Primary workload**: AI chat, English prose, and Markdown (not dense IDE coding).
 - **Do not enable `FLOW_TAP_TERM`**: Because the symbol layer lives on the right `Space` thumb (`LT(2, KC_SPACE)`), Flow Tap breaks rapid prose-to-symbol typing (`word)`, `wow!`, `follow-up`).
-- **Tri-layer quirk (`update_tri_layer_state`)**: To open Layer 4 (`L1 + L2`) when Left Thumb is pressed first, Layer 1's right Space thumb must hold for **Layer 2** (`LT(2, KC_0)`), not Layer 4 directly.
+- **Tri-layer quirks (`update_tri_layer_state` & Keymapp live view)**:
+  - To open Layer 4 (`L1 + L2`) when Left Thumb is pressed first, Layer 1's right Space thumb must hold for **Layer 2** (`LT(2, KC_0)`), not Layer 4 directly.
+  - QMK calls `layer_state_set_modules()` (`zsa/oryx`) **before** `layer_state_set_user()`. Always run `update_tri_layer_state(state, 1, 2, 4)` inside `layer_state_set_oryx_user()` (guarded by `#ifdef COMMUNITY_MODULE_ORYX_ENABLE`) in addition to `layer_state_set_user()`, or Keymapp will report Layer 2 instead of Layer 4.
+  - Keep `#define SERIAL_NUMBER` in `AWDDG/config.h` synced with the Oryx visual mirror revision (currently `AWDDG/lbWlxb`) whenever layout legends change so Keymapp's live layout matches the custom firmware.
 
 ## Ergonomics & Communication Preferences
 

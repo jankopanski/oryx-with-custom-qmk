@@ -17,6 +17,17 @@ void housekeeping_task_user(void) {
     deferred_exec_task();
 }
 
+// Mirror zsa/oryx module hook order: layer_state_set_modules() runs BEFORE
+// layer_state_set_kb() / layer_state_set_user(), and layer_state_set_oryx_user()
+// must compute tri-layer 1+2->4 before reporting the highest layer to Keymapp.
+static uint8_t simulated_oryx_reported_layer = 0;
+
+layer_state_t layer_state_set_modules(layer_state_t state) {
+    state = update_tri_layer_state(state, 1, 2, 4);
+    simulated_oryx_reported_layer = get_highest_layer(state | default_layer_state);
+    return state;
+}
+
 // Mirror keymap.c: update tri-layer (1 + 2 -> 4) and activate modifiers on layer changes
 layer_state_t layer_state_set_user(layer_state_t state) {
     state = update_tri_layer_state(state, 1, 2, 4);
@@ -1997,4 +2008,165 @@ TEST_F(Hrm, layer4_thumb_keys_explicit) {
     thumb_r.release();
     run_one_scan_loop();
     VERIFY_AND_CLEAR(driver);
+}
+
+// ----------------------------------------------------------------------------
+// Test 33: Simultaneous Layer 1 + Layer 2 Thumb Press (Left First, 10ms Apart)
+// ----------------------------------------------------------------------------
+// Scenario: User presses Left Thumb (LT(1, KC_BSPC)) and Right Thumb (LT(2, KC_SPACE))
+//           nearly simultaneously (10ms apart), holds both past TAPPING_TERM, verifies
+//           Layer 4 is active, releases both, and verifies Layer 0 Auto Shift still works.
+TEST_F(Hrm, layer4_simultaneous_press_left_first) {
+    TestDriver driver;
+    InSequence s;
+    auto thumb_l    = KeymapKey(0, 4, 0, HRM_THUMB_1_KEYCODE);
+    auto thumb_r    = KeymapKey(0, 4, 1, HRM_THUMB_2_KEYCODE);
+    auto l1_thumb_r = KeymapKey(1, 4, 1, HRM_THUMB_2_ALT_KEYCODE);
+    auto l2_thumb_l = KeymapKey(2, 4, 0, KC_TRANSPARENT);
+    auto l4_thumb_l = KeymapKey(4, 4, 0, KC_TRANSPARENT);
+    auto l4_thumb_r = KeymapKey(4, 4, 1, KC_TRANSPARENT);
+    auto hrm_a      = KeymapKey(0, 1, 0, HRM_A);
+    auto kc_q       = KeymapKey(0, 0, 0, KC_Q);
+    set_keymap({thumb_l, thumb_r, l1_thumb_r, l2_thumb_l, l4_thumb_l, l4_thumb_r, hrm_a, kc_q});
+
+    // Press Left Thumb, then 10ms later press Right Thumb
+    EXPECT_NO_REPORT(driver);
+    thumb_l.press();
+    run_one_scan_loop();
+    idle_for(10);
+    thumb_r.press();
+    run_one_scan_loop();
+    idle_for(TAPPING_TERM + 50);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EQ(get_highest_layer(layer_state), 4);
+    EXPECT_EQ(simulated_oryx_reported_layer, 4);
+    EXPECT_TRUE(thumb_1_pressed);
+    EXPECT_TRUE(thumb_2_pressed);
+
+    // Release both thumbs
+    EXPECT_NO_REPORT(driver);
+    thumb_l.release();
+    run_one_scan_loop();
+    thumb_r.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EQ(get_highest_layer(layer_state), 0);
+    EXPECT_EQ(simulated_oryx_reported_layer, 0);
+    EXPECT_FALSE(thumb_1_pressed);
+    EXPECT_FALSE(thumb_2_pressed);
+
+    // Verify Layer 0 Auto Shift works cleanly on both HRM key and regular key
+    EXPECT_NO_REPORT(driver);
+    hrm_a.press();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_LEFT_SHIFT, KC_A));
+    idle_for(AUTO_SHIFT_TIMEOUT);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EMPTY_REPORT(driver);
+    hrm_a.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    // Regular key Auto Shift (KC_Q)
+    EXPECT_NO_REPORT(driver);
+    kc_q.press();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_LEFT_SHIFT, KC_Q));
+    EXPECT_REPORT(driver, (KC_LEFT_SHIFT));
+    EXPECT_EMPTY_REPORT(driver);
+    idle_for(AUTO_SHIFT_TIMEOUT);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_NO_REPORT(driver);
+    kc_q.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+}
+
+// ----------------------------------------------------------------------------
+// Test 34: Simultaneous Layer 1 + Layer 2 Thumb Press (Right First, 10ms Apart)
+// ----------------------------------------------------------------------------
+TEST_F(Hrm, layer4_simultaneous_press_right_first) {
+    TestDriver driver;
+    InSequence s;
+    auto thumb_l    = KeymapKey(0, 4, 0, HRM_THUMB_1_KEYCODE);
+    auto thumb_r    = KeymapKey(0, 4, 1, HRM_THUMB_2_KEYCODE);
+    auto l1_thumb_r = KeymapKey(1, 4, 1, HRM_THUMB_2_ALT_KEYCODE);
+    auto l2_thumb_l = KeymapKey(2, 4, 0, KC_TRANSPARENT);
+    auto l4_thumb_l = KeymapKey(4, 4, 0, KC_TRANSPARENT);
+    auto l4_thumb_r = KeymapKey(4, 4, 1, KC_TRANSPARENT);
+    set_keymap({thumb_l, thumb_r, l1_thumb_r, l2_thumb_l, l4_thumb_l, l4_thumb_r});
+
+    // Press Right Thumb, then 10ms later press Left Thumb
+    EXPECT_NO_REPORT(driver);
+    thumb_r.press();
+    run_one_scan_loop();
+    idle_for(10);
+    thumb_l.press();
+    run_one_scan_loop();
+    idle_for(TAPPING_TERM + 50);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EQ(get_highest_layer(layer_state), 4);
+    EXPECT_TRUE(thumb_1_pressed);
+    EXPECT_TRUE(thumb_2_pressed);
+
+    // Release Right first, then Left
+    EXPECT_NO_REPORT(driver);
+    thumb_r.release();
+    run_one_scan_loop();
+    EXPECT_EQ(get_highest_layer(layer_state), 1);
+    EXPECT_FALSE(thumb_2_pressed);
+    EXPECT_TRUE(thumb_1_pressed);
+
+    thumb_l.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EQ(get_highest_layer(layer_state), 0);
+    EXPECT_FALSE(thumb_1_pressed);
+    EXPECT_FALSE(thumb_2_pressed);
+}
+
+// ----------------------------------------------------------------------------
+// Test 35: Exact Same-Scan Simultaneous Press of Layer 1 + Layer 2 Thumbs
+// ----------------------------------------------------------------------------
+TEST_F(Hrm, layer4_simultaneous_press_same_scan) {
+    TestDriver driver;
+    InSequence s;
+    auto thumb_l    = KeymapKey(0, 4, 0, HRM_THUMB_1_KEYCODE);
+    auto thumb_r    = KeymapKey(0, 4, 1, HRM_THUMB_2_KEYCODE);
+    auto l1_thumb_r = KeymapKey(1, 4, 1, HRM_THUMB_2_ALT_KEYCODE);
+    auto l2_thumb_l = KeymapKey(2, 4, 0, KC_TRANSPARENT);
+    auto l4_thumb_l = KeymapKey(4, 4, 0, KC_TRANSPARENT);
+    auto l4_thumb_r = KeymapKey(4, 4, 1, KC_TRANSPARENT);
+    set_keymap({thumb_l, thumb_r, l1_thumb_r, l2_thumb_l, l4_thumb_l, l4_thumb_r});
+
+    EXPECT_NO_REPORT(driver);
+    thumb_l.press();
+    thumb_r.press();
+    run_one_scan_loop();
+    idle_for(TAPPING_TERM + 50);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EQ(get_highest_layer(layer_state), 4);
+    EXPECT_TRUE(thumb_1_pressed);
+    EXPECT_TRUE(thumb_2_pressed);
+
+    EXPECT_NO_REPORT(driver);
+    thumb_l.release();
+    thumb_r.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EQ(get_highest_layer(layer_state), 0);
+    EXPECT_FALSE(thumb_1_pressed);
+    EXPECT_FALSE(thumb_2_pressed);
 }

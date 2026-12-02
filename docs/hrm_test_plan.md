@@ -2,7 +2,7 @@
 
 ## Overview
 
-The custom Home-Row Mod (HRM) engine (`AWDDG/hrm.h`, `AWDDG/hrm.c`) and per-key tap/hold timing callbacks (`keymap.c`) are verified by **32 automated unit tests** running in QMK's native Google Test harness (`tests/hrm/test_hrm.cpp`).
+The custom Home-Row Mod (HRM) engine (`AWDDG/hrm.h`, `AWDDG/hrm.c`) and per-key tap/hold timing callbacks (`keymap.c`) are verified by **35 automated unit tests** running in QMK's native Google Test harness (`tests/hrm/test_hrm.cpp`).
 
 ### Test Harness Features Enabled
 - `DEFERRED_EXEC_ENABLE = yes`
@@ -23,7 +23,7 @@ cd ~/Moonlander/oryx-with-custom-qmk
 
 ---
 
-## Complete Test Suite (32 Tests)
+## Complete Test Suite (35 Tests)
 
 ### Baseline & Core Roll Protection (Tests 1–11)
 | # | Test Name | Invariant Verified |
@@ -53,7 +53,7 @@ cd ~/Moonlander/oryx-with-custom-qmk
 | 19 | `fix_bug_d2_non_hrm_to_hrm_roll_with_autoshift` | Inverted roll `KC_H` → `HRM_K` flushes QMK Auto Shift (`h` then `k`, never `kh` or `Hk`) |
 | 20 | `fix_bug_c_quick_tap_then_hold_enters_layer_2` | Rapid tap-then-hold `LT(2, KC_SPACE)` enters Layer 2 instead of repeating Space |
 
-### 5-Layer Ergonomic Layout & Typing-Feel Tests (Tests 21–32)
+### 5-Layer Ergonomic Layout & Typing-Feel Tests (Tests 21–35)
 | # | Test Name | Invariant Verified |
 |---|:---|:---|
 | 21 | `layer4_cmd_opt_a` | Layer 4 right `Cmd+Opt` + left `HRM_A` emits `Cmd+Opt+A` via opposite-hand resolution |
@@ -68,6 +68,9 @@ cd ~/Moonlander/oryx-with-custom-qmk
 | 30 | `quick_tap_bspc_repeat_vs_space_layer` | Tap-then-hold `LT(1, KC_BSPC)` repeats Backspace (<150ms); `LT(2, KC_SPACE)` enters Layer 2 |
 | 31 | `layer1_and_layer2_bspc_on_inner_thumb` | Right inner thumb on L1 and left inner thumb on L2 tap `KC_BSPC` without dropping layers |
 | 32 | `layer4_thumb_keys_explicit` | Layer 4 inner thumbs send explicit `KC_LEFT_CTRL` / `KC_LEFT_ALT` (not L1/L2 `KC_BSPC`) |
+| 33 | `layer4_simultaneous_press_left_first` | Simultaneous L1+L2 press (left 10ms early) activates Layer 4, reports Layer 4 to Oryx/Keymapp, and preserves Layer 0 Auto Shift |
+| 34 | `layer4_simultaneous_press_right_first` | Simultaneous L1+L2 press (right 10ms early) activates Layer 4 and drops cleanly to Layer 1 → Layer 0 |
+| 35 | `layer4_simultaneous_press_same_scan` | Exact same-scan press/release of both primary thumbs activates Layer 4 and cleans up thumb state |
 
 ---
 
